@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>THE LEGACY // ARCHIVE</title>
+  <style>
+    :root {
+      --bg: #090c0f;
+      --glass: rgba(18, 24, 30, 0.72);
+      --glass-active: rgba(34, 28, 18, 0.85);
+      --amber: #e5a93c;
+      --amber-glow: rgba(229, 169, 60, 0.35);
+      --hairline: rgba(255, 255, 255, 0.12);
+      --text-main: #e8eceF;
+      --text-dim: #7d8994;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
+    body {
+      background: radial-gradient(circle at 50% 20%, #141b22 0%, var(--bg) 75%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Editorial Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 12px;
+      letter-spacing: 2px;
+      z-index: 10;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      background: var(--amber);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--amber);
+      margin-right: 8px;
+    }
+    .btn-mount {
+      background: transparent;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      padding: 6px 12px;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+    }
+
+    /* 3D Spatial Shelf Viewport */
+    #shelf-viewport {
+      flex: 1;
+      perspective: 1100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #shelf-track {
+      display: flex;
+      gap: 18px;
+      padding: 0 40vw;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      align-items: center;
+      height: 100%;
+      scrollbar-width: none;
+    }
+    #shelf-track::-webkit-scrollbar { display: none; }
+
+    .slab {
+      flex: 0 0 190px;
+      height: 290px;
+      background: var(--glass);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(12px);
+      scroll-snap-align: center;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+      transform: scale(0.9) rotateY(12deg);
+      cursor: pointer;
+    }
+    .slab.active {
+      background: var(--glass-active);
+      border-color: var(--amber);
+      box-shadow: 0 0 30px var(--amber-glow), inset 0 0 15px rgba(229, 169, 60, 0.12);
+      transform: scale(1.06) translateZ(35px) rotateY(0deg);
+    }
+    .slab-type { font-size: 10px; color: var(--amber); letter-spacing: 2px; }
+    .slab-title {
+      font-family: Georgia, serif;
+      font-size: 18px;
+      line-height: 1.3;
+      word-break: break-word;
+      margin: 12px 0;
+    }
+    .slab-meta { font-size: 10px; color: var(--text-dim); border-top: 1px solid var(--hairline); padding-top: 8px; }
+
+    /* Cymatic Algorithm Particle Footer */
+    #algorithm-dock {
+      height: 165px;
+      border-top: 1px solid var(--hairline);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 14px;
+      background: linear-gradient(to top, rgba(6, 8, 10, 0.95), transparent);
+    }
+    #cymatic-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #voice-status {
+      z-index: 2;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--amber);
+      background: rgba(9, 12, 15, 0.8);
+      padding: 6px 14px;
+      border: 1px solid var(--hairline);
+      cursor: pointer;
+    }
+
+    /* Editorial Document Reader Modal */
+    #reader-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 13, 0.96);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      padding: 24px;
+    }
+    #reader-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--amber);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    #reader-body {
+      flex: 1;
+      overflow-y: auto;
+      font-family: Georgia, serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: #dce2e6;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div><span class="status-dot"></span>THE LEGACY // VAULT 18</div>
+    <label class="btn-mount">
+      + LOAD STORAGE
+      <input type="file" id="dir-picker" webkitdirectory directory multiple hidden />
+    </label>
+  </header>
+
+  <main id="shelf-viewport">
+    <div id="shelf-track"></div>
+  </main>
+
+  <footer id="algorithm-dock">
+    <canvas id="cymatic-canvas"></canvas>
+    <button id="voice-status">TAP TO ENGAGE ALGORITHM</button>
+  </footer>
+
+  <div id="reader-modal">
+    <div id="reader-header">
+      <span id="reader-title" style="color: var(--amber); letter-spacing: 1px;">DOCUMENT</span>
+      <button class="btn-mount" onclick="closeReader()">CLOSE [X]</button>
+    </div>
+    <div id="reader-body"></div>
+  </div>
+
+  <script>
+    // 1. Archive Data (Pre-loaded with Vault records + real user files)
+    let archiveItems = [
+      { name: "Founders Charter & Pact", type: "ARCHIVE // TEXT", size: "14 KB", content: "ARTICLE I: The Silo shall preserve order through memory restriction. Only the Shadow and Head of IT may access pre-rebellion records." },
+      { name: "Salvador Quinn Cipher", type: "CRYPTO // LOG", size: "8 KB", content: "KEY: ATBASH + NUMERIC SHIFT.\n\n'If you have gotten this far, you already know the game is rigged. Look to the tunnel beneath the digger.'" },
+      { name: "Mechanical Schematics", type: "BLUEPRINT // PDF", size: "2.4 MB", content: "GENERATOR TURBINE SPECIFICATION: Output 42 Megawatts. Steam valve tolerance 0.04mm." },
+      { name: "Pre-Silo Botany Atlas", type: "VOLUME // 04", size: "11.8 MB", content: "CATALOG OF EXTINCT FLORA: Quercus alba (White Oak), Sequoia sempervirens..." }
+    ];
+
+    const track = document.getElementById('shelf-track');
+
+    function renderShelf(items) {
+      track.innerHTML = '';
+      items.forEach((item, idx) => {
+        const slab = document.createElement('div');
+        slab.className = 'slab' + (idx === 0 ? ' active' : '');
+        slab.innerHTML = `
+          <div class="slab-type">${item.type}</div>
+          <div class="slab-title">${item.name}</div>
+          <div class="slab-meta">INDEX 0${idx + 1} • ${item.size}</div>
+        `;
+        slab.onclick = () => {
+          document.querySelectorAll('.slab').forEach(s => s.classList.remove('active'));
+          slab.classList.add('active');
+          slab.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+          openItem(item);
+        };
+        track.appendChild(slab);
+      });
+    }
+
+    // Highlight centered slab on scroll
+    track.addEventListener('scroll', () => {
+      const center = track.scrollLeft + track.offsetWidth / 2;
+      document.querySelectorAll('.slab').forEach(slab => {
+        const slabCenter = slab.offsetLeft + slab.offsetWidth / 2;
+        slab.classList.toggle('active', Math.abs(center - slabCenter) < 105);
+      });
+    });
+
+    // Load real files/folders from device storage
+    document.getElementById('dir-picker').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      archiveItems = files.map(f => ({
+        name: f.name,
+        type: (f.type || 'FILE').toUpperCase(),
+        size: Math.max(1, Math.round(f.size / 1024)) + ' KB',
+        fileObj: f
+      }));
+      renderShelf(archiveItems);
+    });
+
+    function openItem(item) {
+      const modal = document.getElementById('reader-modal');
+      document.getElementById('reader-title').textContent = item.name.toUpperCase();
+      const body = document.getElementById('reader-body');
+      if (item.fileObj) {
+        const reader = new FileReader();
+        reader.onload = () => { body.textContent = reader.result.slice(0, 15000); };
+        reader.readAsText(item.fileObj);
+      } else {
+        body.textContent = item.content;
+      }
+      modal.style.display = 'flex';
+    }
+    function closeReader() { document.getElementById('reader-modal').style.display = 'none'; }
+
+    renderShelf(archiveItems);
+
+    // 2. Cymatic Sand-Particle Visualizer + Voice Search
+    const canvas = document.getElementById('cymatic-canvas');
+    const ctx = canvas.getContext('2d');
+    let audioLevel = 0.08;
+    let listening = false;
+
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let phase = 0;
+    function drawCymatics() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cols = 75, rows = 14;
+      const spacingX = canvas.width / cols;
+      const spacingY = canvas.height / rows;
+      phase += 0.04 + audioLevel * 0.25;
+
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          const nx = (i / cols) * 2 - 1;
+          const ny = (j / rows) * 2 - 1;
+          // Chladni / cymatic standing wave interference
+          const wave = Math.cos(nx * 5 + phase) * Math.cos(ny * 4 - phase);
+          const displacement = wave * (14 * audioLevel + 2);
+          const x = i * spacingX + spacingX / 2;
+          const y = j * spacingY + displacement;
+
+          ctx.fillStyle = Math.abs(wave) > 0.65 ? 'rgba(229, 169, 60, 0.85)' : 'rgba(229, 169, 60, 0.28)';
+          ctx.fillRect(x, y, 1.8, 1.8);
+        }
+      }
+      requestAnimationFrame(drawCymatics);
+    }
+    drawCymatics();
+
+    // Microphone & Speech Recognition Integration
+    const voiceBtn = document.getElementById('voice-status');
+    voiceBtn.onclick = async () => {
+      if (listening) return;
+      listening = true;
+      voiceBtn.textContent = "ALGORITHM LISTENING...";
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const audioCtx = new AudioContext();
+        const analyser = audioCtx.createAnalyser();
+        audioCtx.createMediaStreamSource(stream).connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        const updateMic = () => {
+          if (!listening) return;
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          audioLevel = Math.min(1.5, Math.max(0.1, avg / 45));
+          requestAnimationFrame(updateMic);
+        };
+        updateMic();
+      } catch (err) {
+        audioLevel = 0.6; // Fallback wave animation if mic denied
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        const rec = new SpeechRec();
+        rec.onresult = (e) => {
+          const query = e.results[0][0].transcript.toLowerCase();
+          voiceBtn.textContent = `QUERY: "${query.toUpperCase()}"`;
+          const filtered = archiveItems.filter(i => i.name.toLowerCase().includes(query));
+          renderShelf(filtered.length ? filtered : archiveItems);
+        };
+        rec.onend = () => { listening = false; audioLevel = 0.08; };
+        rec.start();
+      }
+    };
+  </script>
+</body>
+</html>
